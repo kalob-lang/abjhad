@@ -81,7 +81,7 @@ function convertChunk(chunk, useToolU, lChar = cypherMap['l']) {
 }
 
 function convertToCypher(text, useToolU, lChar = cypherMap['l']) {
-    return text.replace(/[a-zA-Z\-]+/g, (word) => {
+    return text.replace(/:/g, '—').replace(/[a-zA-Z\-]+/g, (word) => {
         let chunks = word.split('-'); 
         let out = '';
         for (let chunk of chunks) out += convertChunk(chunk, useToolU, lChar);
