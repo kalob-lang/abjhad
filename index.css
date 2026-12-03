@@ -140,6 +140,11 @@ body {
     gap: 0.4rem;
 }
 
+.radio-label .kalob-text {
+    font-size: 1.15rem;
+    line-height: 1;
+}
+
 .radio-label input {
     display: none;
 }

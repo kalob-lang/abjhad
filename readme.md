@@ -37,7 +37,7 @@ These characters act as standard consonants and take vowel diacritics exactly li
 
 ### The Vowel System (Diacritics)
 
-Kalob operates natively as an **impure** abjad (C[V]). Consonants are inherently vowelless. To indicate a vowel, a specific combining mark is added directly above the consonant of that syllable.
+Kalob is an **impure** abjad (C[V]). Consonants are inherently vowelless. To indicate a vowel, a specific combining mark is added directly above the consonant of that syllable.
 
 | Latin | Vowel Diacritic  | Example on 'p' (e) |
 | ----- | ---------------- | ------------------ |

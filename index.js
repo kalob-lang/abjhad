@@ -39,7 +39,7 @@ const postProc = {
     '6':'bh', '7':'dh', '8':'gh', '9':'zh', '@':'jh'
 };
 
-function convertChunk(chunk, isPure, useToolU) {
+function convertChunk(chunk, useToolU, lChar = cypherMap['l']) {
     let s = chunk; 
     for(let k in preProc) s = s.replace(new RegExp(k, 'g'), preProc[k]);
 
@@ -55,10 +55,7 @@ function convertChunk(chunk, isPure, useToolU) {
             if (!lastWasConsonant) {
                 out += cypherMap['x']; 
             }
-            // Append the diacritic if in "Pure" mode
-            if (isPure) {
-                out += vowelDiac[char];
-            }
+            out += vowelDiac[char];
             // A vowel terminates the active consonant state
             lastWasConsonant = false; 
         } else {
@@ -66,7 +63,7 @@ function convertChunk(chunk, isPure, useToolU) {
             let cLat = postProc[char] || char;
             
             if (cypherMap[cLat]) {
-                out += cypherMap[cLat];
+                out += cLat === 'l' ? lChar : cypherMap[cLat];
                 lastWasConsonant = true;
             } else {
                 out += char;
@@ -76,18 +73,18 @@ function convertChunk(chunk, isPure, useToolU) {
     }
 
     // Apply the Tool U Shortcut (ı + ¨)
-    if (useToolU && isPure) {
+    if (useToolU) {
         out = out.replace(/ı\u0308/g, ':');
     }
 
     return out;
 }
 
-function convertToCypher(text, isPure, useToolU) {
+function convertToCypher(text, useToolU, lChar = cypherMap['l']) {
     return text.replace(/[a-zA-Z\-]+/g, (word) => {
         let chunks = word.split('-'); 
         let out = '';
-        for (let chunk of chunks) out += convertChunk(chunk, isPure, useToolU);
+        for (let chunk of chunks) out += convertChunk(chunk, useToolU, lChar);
         return out;
     });
 }
@@ -96,7 +93,8 @@ function convertToCypher(text, isPure, useToolU) {
 const quoteTypeDoubleAngle = document.getElementById('quoteTypeDoubleAngle');
 const quoteTypeSquare = document.getElementById('quoteTypeSquare');
 const transliterateNouns = document.getElementById('transliterateNouns');
-const isPure = document.getElementById('isPure');
+const lCharTurnedL = document.getElementById('lCharTurnedL');
+const lCharGamma = document.getElementById('lCharGamma');
 const toolUShortcut = document.getElementById('toolUShortcut');
 const latinIn = document.getElementById('latinIn');
 const kalobOutText = document.getElementById('kalobOutText');
@@ -105,7 +103,7 @@ const copyKalobBtn = document.getElementById('copyKalob');
 const toast = document.getElementById('toast');
 
 // UI Triggers
-const inputsToWatch = [quoteTypeDoubleAngle, quoteTypeSquare, transliterateNouns, isPure, toolUShortcut];
+const inputsToWatch = [quoteTypeDoubleAngle, quoteTypeSquare, transliterateNouns, lCharTurnedL, lCharGamma, toolUShortcut];
 inputsToWatch.forEach(input => {
     input.addEventListener('change', () => handleInput());
 });
@@ -115,7 +113,7 @@ latinIn.addEventListener('input', handleInput);
 function handleInput() {
     let quotation = quoteTypeSquare.checked ? ['｢ ', ' ｣'] : ['« ', ' »'];
     let doTransliterate = transliterateNouns.checked;
-    let pureAbjad = isPure.checked;
+    let lChar = lCharGamma.checked ? 'ɣ' : 'ꞁ';
     let doToolUShortcut = toolUShortcut.checked;
     
     let text = latinIn.value
@@ -128,10 +126,10 @@ function handleInput() {
     for (let i = 0; i < parts.length; i++) {
         if (parts[i].startsWith('{')) {
             let noun = parts[i].slice(1, -1).toLowerCase(); 
-            if (doTransliterate) parts[i] = '⟨ ' + convertToCypher(noun, pureAbjad, doToolUShortcut) + ' ⟩';
+            if (doTransliterate) parts[i] = '⟨ ' + convertToCypher(noun, doToolUShortcut, lChar) + ' ⟩';
             else parts[i] = '⟨ ' + parts[i].slice(1, -1) + ' ⟩';
         } else {
-            parts[i] = convertToCypher(parts[i].toLowerCase(), pureAbjad, doToolUShortcut);
+            parts[i] = convertToCypher(parts[i].toLowerCase(), doToolUShortcut, lChar);
         }
     }
 
